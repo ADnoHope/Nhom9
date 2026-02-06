@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo - Trung Kiệt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .demo-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .feature-list {
+            list-style: none;
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .feature-list li {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Demo App</h1>
+        <p class="subtitle">Được phát triển bởi Trung Kiệt</p>
+        
+        <div class="demo-section">
+            <h3>Nhập thông tin</h3>
+            <input type="text" id="nameInput" placeholder="Nhập tên của bạn">
+            <input type="email" id="emailInput" placeholder="Nhập email">
+            <button onclick="handleSubmit()">Gửi thông tin</button>
+            
+            <div class="result" id="result">
+                <strong>Thành công!</strong> Thông tin đã được lưu.
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h3>Tính năng chính</h3>
+            <ul class="feature-list">
+                <li>✅ Giao diện thân thiện</li>
+                <li>✅ Responsive design</li>
+                <li>✅ Hiệu ứng động mượt mà</li>
+                <li>✅ Dễ dàng tùy chỉnh</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        function handleSubmit() {
+            const name = document.getElementById('nameInput').value;
+            const email = document.getElementById('emailInput').value;
+            const result = document.getElementById('result');
+            
+            if (name && email) {
+                result.style.display = 'block';
+                result.innerHTML = `<strong>Xin chào ${name}!</strong><br>Email: ${email}`;
+                
+                // Reset form after 3 seconds
+                setTimeout(() => {
+                    document.getElementById('nameInput').value = '';
+                    document.getElementById('emailInput').value = '';
+                    result.style.display = 'none';
+                }, 3000);
+            } else {
+                alert('Vui lòng điền đầy đủ thông tin!');
+            }
+        }
+        
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
