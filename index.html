@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sản Phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 40px;
+        }
+
+        .form-section {
+            background: #f8f9ff;
+            padding: 30px;
+            border-radius: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            margin-top: 10px;
+            display: none;
+        }
+
+        .product-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+            flex: 1;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                gap: 15px;
+            }
+
+            .stat-card {
+                min-width: 150px;
+                padding: 15px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Quản Lý Sản Phẩm</h1>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalProducts">0</div>
+                <div class="stat-label">Sản Phẩm</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalValue">0đ</div>
+                <div class="stat-label">Tổng Giá Trị</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2 id="formTitle">➕ Thêm Sản Phẩm</h2>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productName">Tên sản phẩm *</label>
+                        <input type="text" id="productName" required placeholder="Nhập tên sản phẩm">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productPrice">Giá (VNĐ) *</label>
+                        <input type="number" id="productPrice" required placeholder="Nhập giá sản phẩm" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productDescription">Mô tả</label>
+                        <textarea id="productDescription" placeholder="Nhập mô tả sản phẩm"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="productImage">Hình ảnh</label>
+                        <input type="file" id="productImage" accept="image/*">
+                        <div class="image-preview" id="imagePreview">
+                            <img id="previewImg" src="" alt="Preview">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">Thêm Sản Phẩm</button>
+                    <button type="button" class="btn btn-cancel" id="cancelBtn">Hủy</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="product-list" id="productList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>Chưa có sản phẩm nào. Hãy thêm sản phẩm đầu tiên!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+        let editingId = null;
+
+        // Load products from localStorage
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedProducts = localStorage.getItem('products');
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+                renderProducts();
+            }
+        });
+
+        // Form submit handler
+        document.getElementById('productForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const description = document.getElementById('productDescription').value;
+            const imageInput = document.getElementById('productImage');
+            
+            if (editingId !== null) {
+                // Update existing product
+                const product = products.find(p => p.id === editingId);
+                product.name = name;
+                product.price = price;
+                product.description = description;
+                
+                if (imageInput.files.length > 0) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        product.image = e.target.result;
+                        saveProducts();
+                        renderProducts();
+                    };
+                    reader.readAsDataURL(imageInput.files[0]);
+                } else {
+                    saveProducts();
+                    renderProducts();
+                }
+                
+                cancelEdit();
+            } else {
+                // Add new product
+                const product = {
+                    id: Date.now(),
+                    name,
+                    price,
+                    description,
+                    image: null
+                };
+
+                if (imageInput.files.length > 0) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        product.image = e.target.result;
+                        products.push(product);
+                        saveProducts();
+                        renderProducts();
+                    };
+                    reader.readAsDataURL(imageInput.files[0]);
+                } else {
+                    products.push(product);
+                    saveProducts();
+                    renderProducts();
+                }
+            }
+
+            resetForm();
+        });
+
+        // Image preview
+        document.getElementById('productImage').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Cancel edit
+        document.getElementById('cancelBtn').addEventListener('click', cancelEdit);
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('formTitle').textContent = '➕ Thêm Sản Phẩm';
+            document.getElementById('submitBtn').textContent = 'Thêm Sản Phẩm';
+            document.getElementById('cancelBtn').style.display = 'none';
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+
+        function renderProducts() {
+            const productList = document.getElementById('productList');
+            
+            if (products.length === 0) {
+                productList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>Chưa có sản phẩm nào. Hãy thêm sản phẩm đầu tiên!</p>
+                    </div>
+                `;
+                updateStats();
+                return;
+            }
+
+            productList.innerHTML = products.map(product => `
+                <div class="product-card">
+                    ${product.image ? 
+                        `<img src="${product.image}" alt="${product.name}" class="product-image">` :
+                        `<div class="product-image" style="display: flex; align-items: center; justify-content: center; background: #f0f0f0; color: #999; font-size: 3em;">📦</div>`
+                    }
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${formatPrice(product.price)}</div>
+                        ${product.description ? `<div class="product-description">${product.description}</div>` : ''}
+                        <div class="product-actions">
+                            <button class="btn btn-small btn-edit" onclick="editProduct(${product.id})">
+                                ✏️ Sửa
+                            </button>
+                            <button class="btn btn-small btn-delete" onclick="deleteProduct(${product.id})">
+                                🗑️ Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateStats();
+        }
+
+        function editProduct(id) {
+            editingId = id;
+            const product = products.find(p => p.id === id);
+            
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productDescription').value = product.description;
+            
+            if (product.image) {
+                document.getElementById('previewImg').src = product.image;
+                document.getElementById('imagePreview').style.display = 'block';
+            }
+            
+            document.getElementById('formTitle').textContent = '✏️ Sửa Sản Phẩm';
+            document.getElementById('submitBtn').textContent = 'Cập Nhật';
+            document.getElementById('cancelBtn').style.display = 'block';
+            
+            // Scroll to form
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (confirm(`Bạn có chắc muốn xóa sản phẩm "${product.name}"?`)) {
+                products = products.filter(p => p.id !== id);
+                saveProducts();
+                renderProducts();
+                
+                if (editingId === id) {
+                    cancelEdit();
+                }
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            const totalValue = products.reduce((sum, p) => sum + p.price, 0);
+            document.getElementById('totalValue').textContent = formatPrice(totalValue);
+        }
+
+        function formatPrice(price) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(price);
+        }
+    </script>
+</body>
+</html>
